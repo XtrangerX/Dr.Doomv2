@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avengers: Doomsday — Interactive Chronological Accordion List</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-gradient: radial-gradient(circle at top, #131a2c 0%, #090b10 65%);
+      --header-bg: rgba(9, 11, 16, 0.94);
+      --surface: #121622;
+      --surface-alt: #0d1019;
+      --surface-hover: #1a2032;
+      --border: #262f47;
+      --text: #f3f5f8;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --bar-bg: #1e2638;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --fox: #3b82f6;
+      --infinity: #f59e0b;
+      --multiverse: #a855f7;
+      --hook-bg: rgba(16, 185, 129, 0.1);
+      --hook-title: #34d399;
+      --hook-text: #e2e8f0;
+      --loki-title: #818cf8;
+      --sub-line: #334155;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at top, #e2e8f0 0%, #f8fafc 70%);
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --bar-bg: #e2e8f0;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-glow: rgba(5, 150, 105, 0.2);
+      --fox: #2563eb;
+      --infinity: #d97706;
+      --multiverse: #7c3aed;
+      --hook-bg: rgba(16, 185, 129, 0.12);
+      --hook-title: #047857;
+      --hook-text: #1e293b;
+      --loki-title: #4f46e5;
+      --sub-line: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      padding: 16px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .doom-countdown-bar {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.35), rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.35));
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    body.light-theme .doom-countdown-bar {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.08), rgba(16, 185, 129, 0.15));
+    }
+
+    .doom-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .doom-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .countdown-units {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .time-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .time-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .region-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .region-btn {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .header-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-release {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-wrap {
+      width: 120px;
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), #34d399);
+      transition: width 0.3s ease;
+    }
+
+    .controls {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--muted);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toggle-essential {
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+
+    body:not(.light-theme) .toggle-essential {
+      color: #fbbf24;
+    }
+
+    .toggle-essential.active {
+      background: #f59e0b;
+      color: #140d02;
+      border-color: #f59e0b;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    .saga-dropdown {
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .saga-dropdown-header {
+      width: 100%;
+      background: var(--surface);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .saga-dropdown.open .saga-dropdown-header {
+      border-bottom-color: var(--border);
+    }
+
+    .saga-dropdown-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .saga-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .saga-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .saga-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .saga-subtitle {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .saga-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .saga-count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform 0.25s ease;
+      display: inline-block;
+    }
+
+    .open > .saga-dropdown-header .chevron,
+    .open > .subbranch-toggle .chevron,
+    .expanded .movie-row-header .chevron {
+      transform: rotate(180deg);
+    }
+
+    .saga-body {
+      display: none;
+      padding: 18px 22px 22px;
+    }
+
+    .saga-dropdown.open .saga-body {
+      display: block;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .movie-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .movie-item:hover {
+      border-color: var(--accent);
+    }
+
+    .movie-item.watched {
+      border-left: 4px solid var(--accent);
+    }
+
+    .movie-row-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .movie-row-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .movie-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-poster {
+      width: 48px;
+      height: 72px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #111827;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-poster svg,
+    .drawer-poster svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .order-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .movie-info-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .movie-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .movie-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .pill-essential {
+      background: #f59e0b;
+      color: #140d02;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .pill-sub {
+      background: rgba(99, 102, 241, 0.16);
+      color: var(--loki-title);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .movie-meta-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .movie-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-watch {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+    }
+
+    .btn-watch.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .finale-pill {
+      font-size: 0.76rem;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .movie-drawer {
+      display: none;
+      padding: 16px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      animation: slideDown 0.18s ease;
+    }
+
+    .movie-item.expanded .movie-drawer {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-poster {
+      width: 110px;
+      height: 165px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #111827;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer-details {
+      flex: 1;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .drawer-desc {
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .doomsday-hook-box {
+      background: var(--hook-bg);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+    }
+
+    .subbranch-wrapper {
+      margin-top: 16px;
+      margin-left: 16px;
+      padding-left: 18px;
+      border-left: 2px dashed var(--sub-line);
+    }
+
+    .subbranch-toggle {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--loki-title);
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .subbranch-toggle:hover {
+      background: var(--surface-hover);
+    }
+
+    .subbranch-content {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .subbranch-wrapper.open .subbranch-content {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .movie-item.expanded .movie-drawer {
+        flex-direction: column;
+      }
+      .drawer-poster {
+        width: 96px;
+        height: 144px;
+      }
+      .subbranch-wrapper {
+        margin-left: 8px;
+        padding-left: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="doom-countdown-bar">
+      <div class="doom-label">
+        <span class="doom-pulse"></span>
+        <span id="doom-countdown-title">DOCTOR DOOM ARRIVES IN (PH / EARLY RELEASE — DEC 16, 2026):</span>
+      </div>
+      <div class="countdown-units">
+        <div class="time-box">
+          <div class="time-val" id="cd-days">--</div>
+          <div class="time-lbl">Days</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-hours">--</div>
+          <div class="time-lbl">Hrs</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-mins">--</div>
+          <div class="time-lbl">Min</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-secs">--</div>
+          <div class="time-lbl">Sec</div>
+        </div>
+      </div>
+      <div class="region-switch">
+        <button class="region-btn active" data-target="2026-12-16T00:00:00+08:00" data-label="PH / Early Release — Dec 16, 2026">PH Dec 16</button>
+        <button class="region-btn" data-target="2026-12-18T00:00:00-05:00" data-label="US / Global Release — Dec 18, 2026">US Dec 18</button>
+      </div>
+    </div>
+
+    <div class="header-top">
+      <div>
+        <h1>AVENGERS: DOOMSDAY <span class="badge-release">Dec 16 / 18, 2026</span></h1>
+        <p style="color: var(--muted); font-size: 0.86rem; margin-top: 4px;">
+          Interactive Chronological Dropdown List — Click any Saga, Sub-Branch, or Movie row to expand details inline
+        </p>
+      </div>
+      <div class="header-right">
+        <div class="progress-box">
+          <div>
+            <div id="progress-label" style="font-size: 0.7rem; color: var(--muted);">CORE DOOMSDAY PROGRESS</div>
+            <div id="progress-text" style="font-weight: 700; font-size: 0.9rem;">0 / 15 Watched</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+          </div>
+        </div>
+        <button id="theme-toggle" aria-label="Toggle color theme">☀️ Light Mode</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="filter-group" id="era-filters">
+        <button class="active" data-era="all">All Sagas (3)</button>
+        <button data-era="fox">Fox X-Men</button>
+        <button data-era="infinity">Infinity Saga</button>
+        <button data-era="multiverse">Multiverse Saga</button>
+      </div>
+      <div class="filter-group">
+        <button id="essential-btn" class="toggle-essential">★ 6-Movie Essential Cut</button>
+        <button id="expand-all-btn">Expand All Dropdowns</button>
+        <button id="reset-btn">Reset Progress</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-container"></main>
+
+  <script>
+    const sagas = [
+      {
+        id: "fox",
+        title: "1. Fox X-Men Universe (Earth-10005)",
+        subtitle: "Mutant timeline origins & characters crossing into Avengers: Doomsday",
+        color: "#3b82f6",
+        core: [
+          {
+            id: "fox-x1",
+            order: "#1",
+            title: "X-Men",
+            tagline: "MUTANTS UNITE",
+            studio: "20TH CENTURY FOX",
+            emblem: "X",
+            year: 2000,
+            phase: "Original Trilogy",
+            essential: false,
+            colors: ["#0b132b", "#1d4ed8", "#60a5fa"],
+            desc: "Introduces Professor X, Magneto, Wolverine, Cyclops, Storm, and Jean Grey in the original Fox mutant timeline.",
+            hook: "Establishes the original X-Men cast members returning in Avengers: Doomsday."
+          },
+          {
+            id: "fox-x2",
+            order: "#2",
+            title: "X2: X-Men United",
+            tagline: "THE TIME HAS COME",
+            studio: "20TH CENTURY FOX",
+            emblem: "X2",
+            year: 2003,
+            phase: "Original Trilogy",
+            essential: false,
+            colors: ["#0f172a", "#2563eb", "#93c5fd"],
+            desc: "William Stryker attacks Xavier's school, forcing the X-Men and Magneto into an uneasy alliance.",
+            hook: "Deepens the core mutant relationships and Nightcrawler/Mystique ensemble dynamics."
+          }
+        ],
+        subBranches: [
+          { id: "fox-fc", title: "X-Men: First Class", tagline: "WITNESS THE BEGINNING", studio: "20TH CENTURY FOX", emblem: "FC", year: 2011, phase: "Prequel Branch (1962)", colors: ["#172554", "#ca8a04", "#fde047"], desc: "Young Charles Xavier and Erik Lehnsherr form the first X-Men team during the Cuban Missile Crisis.", hook: "Chronological starting point of the Fox X-Men timeline." },
+          { id: "fox-dofp", title: "X-Men: Days of Future Past", tagline: "PAST & FUTURE COLLIDE", studio: "20TH CENTURY FOX", emblem: "DFP", year: 2014, phase: "Timeline Split (1973/2023)", colors: ["#0f172a", "#3b82f6", "#f87171"], desc: "Wolverine's consciousness is sent back to 1973 to stop the Sentinels and unite both X-Men casts.", hook: "Resets the Fox X-Men timeline and bridges the original and prequel generations." },
+          { id: "fox-orig", title: "X-Men Origins: Wolverine", tagline: "UNLEASH THE BEAST", studio: "20TH CENTURY FOX", emblem: "III", year: 2009, phase: "Wolverine Branch (1979)", colors: ["#18181b", "#b91c1c", "#fca5a5"], desc: "Explores Logan's Weapon X adamantium bonding and rivalry with Victor Creed.", hook: "Background lore for Wolverine's Weapon X history." },
+          { id: "fox-apoc", title: "X-Men: Apocalypse", tagline: "ONLY THE STRONG SURVIVE", studio: "20TH CENTURY FOX", emblem: "A", year: 2016, phase: "Revised Timeline (1983)", colors: ["#1e1b4b", "#6d28d9", "#c4b5fd"], desc: "The young X-Men unite against the ancient mutant En Sabah Nur in Cairo.", hook: "Introduces younger versions of Cyclops, Jean Grey, Storm, and Nightcrawler." },
+          { id: "fox-dp", title: "Dark Phoenix", tagline: "EVERY HERO HAS A DARK SIDE", studio: "20TH CENTURY FOX", emblem: "PX", year: 2019, phase: "Revised Timeline (1992)", colors: ["#450a0a", "#ea580c", "#fed7aa"], desc: "A cosmic solar flare amplifies Jean Grey's powers, fracturing the X-Men team.", hook: "Concludes the 1990s prequel era of the Fox X-Men." },
+          { id: "fox-x3", title: "X-Men: The Last Stand", tagline: "TAKE A STAND", studio: "20TH CENTURY FOX", emblem: "X3", year: 2006, phase: "Original Trilogy (2006)", colors: ["#18181b", "#991b1b", "#f87171"], desc: "A mutant 'cure' sparks war with Magneto while Jean Grey awakens as the Phoenix.", hook: "Completes the original 2000s X-Men trilogy." },
+          { id: "fox-tw", title: "The Wolverine", tagline: "IMMORTALITY HAS A PRICE", studio: "20TH CENTURY FOX", emblem: "W", year: 2013, phase: "Wolverine Branch (2013)", colors: ["#090d16", "#dc2626", "#fecaca"], desc: "Logan travels to Japan to face the Silver Samurai and his own mortality.", hook: "Post-credits scene directly sets up X-Men: Days of Future Past." },
+          { id: "fox-d1", title: "Deadpool", tagline: "WITH GREAT POWER COMES NO RESPONSIBILITY", studio: "20TH CENTURY FOX", emblem: "DP", year: 2016, phase: "Deadpool Branch", colors: ["#450a0a", "#dc2626", "#f8fafc"], desc: "Wade Wilson gains accelerated healing and hunts down Ajax alongside Colossus and Negasonic Teenage Warhead.", hook: "Introduces Ryan Reynolds's Deadpool to Earth-10005." },
+          { id: "fox-d2", title: "Deadpool 2", tagline: "PREPARE FOR THE SECOND COMING", studio: "20TH CENTURY FOX", emblem: "DP2", year: 2018, phase: "Deadpool Branch", colors: ["#7f1d1d", "#334155", "#cbd5e1"], desc: "Deadpool forms X-Force to protect Russell from time-traveling soldier Cable.", hook: "Cable's time-sliding device later leads Deadpool to the TVA." },
+          { id: "fox-nm", title: "The New Mutants", tagline: "IT'S TIME TO FACE YOUR DEMONS", studio: "20TH CENTURY FOX", emblem: "NM", year: 2020, phase: "Spin-Off Branch", colors: ["#042f2e", "#0d9488", "#99f6e4"], desc: "Five young mutants discover their abilities while held in a secret facility.", hook: "Final theatrical release produced under 20th Century Fox's X-Men banner." },
+          { id: "fox-logan", title: "Logan", tagline: "HIS TIME HAS COME", studio: "20TH CENTURY FOX", emblem: "X23", year: 2017, phase: "Future Timeline (2029)", colors: ["#1c1917", "#b45309", "#fde68a"], desc: "An aging Logan protects young mutant Laura (X-23) in a near-future where mutants are nearly extinct.", hook: "Logan's death acts as Earth-10005's 'Anchor Being' event in Deadpool & Wolverine." }
+        ]
+      },
+      {
+        id: "infinity",
+        title: "2. The Infinity Saga (Phases 1–3)",
+        subtitle: "Formation of the Avengers, the Infinity Stones, and the Time Heist",
+        color: "#f59e0b",
+        core: [
+          {
+            id: "inf-ca1",
+            order: "#3",
+            title: "Captain America: The First Avenger",
+            tagline: "AVENGE THE FIRST",
+            studio: "MARVEL STUDIOS",
+            emblem: "★",
+            year: 2011,
+            phase: "Phase 1 (1942–1945)",
+            essential: false,
+            colors: ["#172554", "#b91c1c", "#f8fafc"],
+            desc: "Set during World War II, Steve Rogers becomes Captain America and battles HYDRA and the Tesseract.",
+            hook: "Begins Steve Rogers and Peggy Carter's story, whose timeline choices echo into Doomsday."
+          },
+          {
+            id: "inf-av1",
+            order: "#4",
+            title: "The Avengers",
+            tagline: "SOME ASSEMBLY REQUIRED",
+            studio: "MARVEL STUDIOS",
+            emblem: "A",
+            year: 2012,
+            phase: "Phase 1 (2012)",
+            essential: false,
+            colors: ["#0c4a6e", "#0284c7", "#bae6fd"],
+            desc: "Earth's Mightiest Heroes unite in New York to stop Loki and the Chitauri invasion.",
+            hook: "Establishes the original Avengers team and the Battle of New York nexus point."
+          },
+          {
+            id: "inf-iw",
+            order: "#5",
+            title: "Avengers: Infinity War",
+            tagline: "AN ENTIRE UNIVERSE. ONCE AND FOR ALL.",
+            studio: "MARVEL STUDIOS",
+            emblem: "∞",
+            year: 2018,
+            phase: "Phase 3 (2018)",
+            essential: true,
+            colors: ["#2e1065", "#d97706", "#fde047"],
+            desc: "Thanos collects all six Infinity Stones and wipes out half of all life across the universe.",
+            hook: "Directed by the Russo Brothers; sets the stakes for Avengers-level cosmic threats."
+          },
+          {
+            id: "inf-eg",
+            order: "#6",
+            title: "Avengers: Endgame",
+            tagline: "WHATEVER IT TAKES",
+            studio: "MARVEL STUDIOS",
+            emblem: "A",
+            year: 2019,
+            phase: "Phase 3 (2023)",
+            essential: true,
+            colors: ["#1e1b4b", "#7e22ce", "#e9d5ff"],
+            desc: "The surviving Avengers execute a Time Heist to undo the Snap; Tony Stark sacrifices himself and Steve Rogers returns to the past.",
+            hook: "Direct narrative catalyst: Tony Stark's legacy, Steve's branch timeline, and Loki's escape with the Tesseract."
+          }
+        ],
+        subBranches: [
+          { id: "inf-im", title: "Iron Man Trilogy (1, 2 & 3)", tagline: "HEROES AREN'T BORN. THEY'RE BUILT.", studio: "MARVEL STUDIOS", emblem: "IM", year: "2008–2013", phase: "Phase 1–2", colors: ["#7f1d1d", "#ca8a04", "#fef08a"], desc: "Tony Stark builds the Iron Man armor and becomes the founding pillar of the MCU.", hook: "Essential context given Robert Downey Jr.'s casting as Doctor Doom." },
+          { id: "inf-thor", title: "Thor: The Dark World & Ragnarok", tagline: "NO HAMMER. NO PROBLEM.", studio: "MARVEL STUDIOS", emblem: "⚡", year: "2013–2017", phase: "Phase 2–3", colors: ["#082f49", "#ea580c", "#fde047"], desc: "Explores the Reality Stone, Asgard's destruction, and Thor's evolution alongside Loki.", hook: "Builds Thor and Loki's brotherly bond prior to their multiversal separation." },
+          { id: "inf-cw", title: "Captain America: The Winter Soldier & Civil War", tagline: "DIVIDED WE FALL", studio: "MARVEL STUDIOS", emblem: "★", year: "2014–2016", phase: "Phase 2–3", colors: ["#0f172a", "#1d4ed8", "#ef4444"], desc: "Directed by the Russo Brothers; fractures the Avengers and introduces Bucky Barnes, Sam Wilson, and Wakanda.", hook: "Introduces the Russo Brothers' ensemble style and key Doomsday leaders." },
+          { id: "inf-bp", title: "Black Panther", tagline: "LONG LIVE THE KING", studio: "MARVEL STUDIOS", emblem: "BP", year: 2018, phase: "Phase 3", colors: ["#09090b", "#6d28d9", "#ddd6fe"], desc: "T'Challa defends Wakanda's throne and opens the nation's vibranium technology to the world.", hook: "Establishes Wakanda, Shuri, and M'Baku ahead of Wakanda Forever." }
+        ]
+      },
+      {
+        id: "multiverse",
+        title: "3. The Multiverse Saga (Phases 4–6)",
+        subtitle: "Incursions, the TVA, new Avengers rosters, and Doctor Doom's arrival",
+        color: "#a855f7",
+        core: [
+          {
+            id: "mv-loki",
+            order: "#7",
+            title: "Loki (Seasons 1 & 2)",
+            tagline: "FOR ALL TIME. ALWAYS.",
+            studio: "MARVEL STUDIOS",
+            emblem: "TVA",
+            year: "2021–2023",
+            phase: "Disney+ Series",
+            essential: true,
+            colors: ["#022c22", "#059669", "#6ee7b7"],
+            desc: "After escaping Endgame, a Loki variant is recruited by the TVA and eventually becomes the God of Stories holding the multiverse together.",
+            hook: "Crucial backbone of the Multiverse Saga—explains timelines, pruning, and Loki's throne at the End of Time."
+          },
+          {
+            id: "mv-sc",
+            order: "#8",
+            title: "Shang-Chi",
+            tagline: "LEGEND OF THE TEN RINGS",
+            studio: "MARVEL STUDIOS",
+            emblem: "10",
+            year: 2021,
+            phase: "Phase 4",
+            essential: false,
+            colors: ["#7f1d1d", "#d97706", "#fde68a"],
+            desc: "Shang-Chi confronts his father Wenwu and claims the ancient Ten Rings, which emit a mysterious cosmic beacon.",
+            hook: "The Ten Rings' unknown signal ties directly into multiversal artifacts."
+          },
+          {
+            id: "mv-nwh",
+            order: "#9",
+            title: "No Way Home",
+            tagline: "THE MULTIVERSE UNLEASHED",
+            studio: "MARVEL STUDIOS",
+            emblem: "🕷",
+            year: 2021,
+            phase: "Phase 4",
+            essential: false,
+            colors: ["#7f1d1d", "#1e40af", "#93c5fd"],
+            desc: "A botched spell fractures reality, pulling alternate Spider-Men and villains into Earth-616 before Doctor Strange seals the rift.",
+            hook: "Demonstrates how fractured spells can tear open boundaries between realities."
+          },
+          {
+            id: "mv-dsmom",
+            order: "#10",
+            title: "Multiverse of Madness",
+            tagline: "ENTER A NEW DIMENSION OF STRANGE",
+            studio: "MARVEL STUDIOS",
+            emblem: "👁",
+            year: 2022,
+            phase: "Phase 4",
+            essential: true,
+            colors: ["#450a0a", "#7e22ce", "#f0abfc"],
+            desc: "Doctor Strange travels across alternate worlds with America Chavez and learns about reality-destroying incursions.",
+            hook: "Defines 'incursions'—the exact phenomenon threatening Earth-616, Earth-828, and Earth-10005."
+          },
+          {
+            id: "mv-bp2",
+            order: "#11",
+            title: "Wakanda Forever",
+            tagline: "FOREVER",
+            studio: "MARVEL STUDIOS",
+            emblem: "WF",
+            year: 2022,
+            phase: "Phase 4",
+            essential: false,
+            colors: ["#090d16", "#0f766e", "#5eead4"],
+            desc: "Shuri becomes the new Black Panther and defends Wakanda against King Namor and the underwater nation of Talokan.",
+            hook: "Establishes Shuri, M'Baku, and Namor's fragile alliance ahead of Doomsday."
+          },
+          {
+            id: "mv-dpw",
+            order: "#12",
+            title: "Deadpool & Wolverine",
+            tagline: "COME TOGETHER",
+            studio: "MARVEL STUDIOS",
+            emblem: "DPW",
+            year: 2024,
+            phase: "Phase 5",
+            essential: true,
+            colors: ["#7f1d1d", "#ca8a04", "#fef08a"],
+            desc: "Deadpool teams up with a Wolverine variant to save Earth-10005 from TVA pruning in the Void.",
+            hook: "Bridges the Fox X-Men universe directly with the TVA and MCU multiverse."
+          },
+          {
+            id: "mv-cabnw",
+            order: "#13",
+            title: "Brave New World",
+            tagline: "THE FUTURE FAVORS THE BRAVE",
+            studio: "MARVEL STUDIOS",
+            emblem: "★",
+            year: 2025,
+            phase: "Phase 5",
+            essential: false,
+            colors: ["#1e3a8a", "#b91c1c", "#f8fafc"],
+            desc: "Sam Wilson steps fully into his role as Captain America and begins rebuilding an official Avengers team.",
+            hook: "Sets up Sam Wilson's Avengers squad and adamantium from Celestial Island."
+          },
+          {
+            id: "mv-tb",
+            order: "#14",
+            title: "Thunderbolts*",
+            tagline: "CAREFUL WHO YOU ASSEMBLE",
+            studio: "MARVEL STUDIOS",
+            emblem: "TB*",
+            year: 2025,
+            phase: "Phase 5",
+            essential: false,
+            colors: ["#18181b", "#d97706", "#fde68a"],
+            desc: "Yelena Belova, Bucky Barnes, Red Guardian, Ghost, and John Walker unite alongside Sentry to form the New Avengers.",
+            hook: "Post-credits scene reveals the Fantastic Four's spacecraft entering Earth-616."
+          },
+          {
+            id: "mv-f4",
+            order: "#15",
+            title: "Fantastic Four: First Steps",
+            tagline: "WELCOME TO EARTH-828",
+            studio: "MARVEL STUDIOS",
+            emblem: "4",
+            year: 2025,
+            phase: "Phase 6 (Earth-828)",
+            essential: true,
+            colors: ["#0369a1", "#38bdf8", "#f8fafc"],
+            desc: "Set in a 1960s retro-futuristic Earth-828, Reed Richards, Sue Storm, Johnny Storm, and Ben Grimm defend their world from Galactus.",
+            hook: "Directly introduces Doctor Doom (Robert Downey Jr.) in its mid-credits scene."
+          },
+          {
+            id: "mv-doomsday",
+            order: "FINALE",
+            title: "Avengers: Doomsday",
+            tagline: "DOOM IS COMING",
+            studio: "MARVEL STUDIOS",
+            emblem: "DOOM",
+            year: 2026,
+            phase: "Phase 6 Event",
+            essential: true,
+            isFinale: true,
+            colors: ["#022c22", "#10b981", "#d1fae5"],
+            desc: "Heroes from Earth-616, Earth-828, and Earth-10005 collide as Doctor Doom triggers a multiversal crisis.",
+            hook: "The main event—arriving in theaters December 16 (PH) / December 18 (US), 2026!"
+          }
+        ],
+        subBranches: [
+          { id: "mv-wv", title: "WandaVision & Agatha All Along", tagline: "A NEW ERA OF CHAOS", studio: "MARVEL STUDIOS", emblem: "WV", year: "2021–2024", phase: "Phase 4–5 Series", colors: ["#4c0519", "#7e22ce", "#f5d0fe"], desc: "Wanda Maximoff embraces her Scarlet Witch powers and discovers the Darkhold.", hook: "Essential prequel to Multiverse of Madness." },
+          { id: "mv-am3", title: "Ant-Man: Quantumania", tagline: "WITNESS THE BEGINNING OF A DYNASTY", studio: "MARVEL STUDIOS", emblem: "QM", year: 2023, phase: "Phase 5", colors: ["#2e1065", "#db2777", "#fbcfe8"], desc: "Scott Lang and his family explore the Quantum Realm and battle Kang.", hook: "Shows early multiversal Council threats before Doom takes center stage." },
+          { id: "mv-smbnd", title: "Spider-Man: Brand New Day", tagline: "A FRESH START", studio: "MARVEL STUDIOS", emblem: "🕷", year: 2026, phase: "Phase 6", colors: ["#7f1d1d", "#1d4ed8", "#bfdbfe"], desc: "A street-level Peter Parker faces new threats in New York City ahead of the multiversal collapse.", hook: "Set shortly before the events of Avengers: Doomsday." }
+        ]
+      }
+    ];
+
+    let watchedSet = new Set(JSON.parse(localStorage.getItem("doomsday_watched") || "[]"));
+    let currentEra = "all";
+    let essentialOnly = false;
+    let allExpanded = false;
+
+    let targetDateStr = "2026-12-16T00:00:00+08:00";
+    let targetLabel = "PH / Early Release — Dec 16, 2026";
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const target = new Date(targetDateStr).getTime();
+      const diff = target - now;
+
+      const titleEl = document.getElementById("doom-countdown-title");
+      titleEl.textContent = `DOCTOR DOOM ARRIVES IN (${targetLabel}):`;
+
+      if (diff <= 0) {
+        document.getElementById("cd-days").textContent = "00";
+        document.getElementById("cd-hours").textContent = "00";
+        document.getElementById("cd-mins").textContent = "00";
+        document.getElementById("cd-secs").textContent = "00";
+        titleEl.textContent = "AVENGERS: DOOMSDAY IS NOW IN THEATERS!";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / 1000 / 60) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(days).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(secs).padStart(2, "0");
+    }
+
+    document.querySelectorAll(".region-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".region-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        targetDateStr = btn.dataset.target;
+        targetLabel = btn.dataset.label;
+        updateCountdown();
+      });
+    });
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function createTheatricalPosterSVG(item) {
+      const [c1, c2, c3] = item.colors;
+      const uid = item.id.replace(/[^a-zA-Z0-9]/g, "");
+      const titleUpper = item.title.toUpperCase();
+      const lines = [];
+      const words = titleUpper.split(" ");
+      let current = "";
+      words.forEach(w => {
+        if ((current + " " + w).trim().length <= 15) {
+          current = (current + " " + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      const displayLines = lines.slice(0, 3);
+
+      const titleSvg = displayLines
+        .map((line, idx) => {
+          const yPos = 228 + idx * 17;
+          return `<text x="100" y="${yPos}" text-anchor="middle" fill="#ffffff" font-family="'Segoe UI', Impact, sans-serif" font-weight="900" font-size="14" letter-spacing="1">${escapeXml(line)}</text>`;
+        })
+        .join("");
+
+      return `
+        <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeXml(item.title)} Theatrical Poster">
+          <defs>
+            <linearGradient id="bg-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="58%" stop-color="${c2}" />
+              <stop offset="100%" stop-color="#05070c" />
+            </linearGradient>
+            <radialGradient id="glow-${uid}" cx="50%" cy="42%" r="48%">
+              <stop offset="0%" stop-color="${c3}" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="${c1}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="200" height="300" fill="url(#bg-${uid})" />
+          <rect width="200" height="300" fill="url(#glow-${uid})" />
+          <rect x="6" y="6" width="188" height="288" fill="none" stroke="${c3}" stroke-opacity="0.35" stroke-width="1.5" />
+
+          <!-- Studio Header -->
+          <rect x="34" y="16" width="132" height="16" rx="2" fill="rgba(0,0,0,0.55)" stroke="${c3}" stroke-opacity="0.45" stroke-width="0.8" />
+          <text x="100" y="27" text-anchor="middle" fill="#f8fafc" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.6">${escapeXml(item.studio)}</text>
+
+          <!-- Tagline -->
+          <text x="100" y="46" text-anchor="middle" fill="${c3}" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="6.8" letter-spacing="1.1">${escapeXml(item.tagline)}</text>
+
+          <!-- Iconic Center Emblem -->
+          <circle cx="100" cy="128" r="50" fill="rgba(0,0,0,0.38)" stroke="${c3}" stroke-width="2.5" stroke-opacity="0.85" />
+          <circle cx="100" cy="128" r="42" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.35" stroke-dasharray="4 3" />
+          <text x="100" y="143" text-anchor="middle" fill="#ffffff" font-family="'Segoe UI', Impact, sans-serif" font-weight="900" font-size="${item.emblem.length > 2 ? '30' : '42'}" letter-spacing="1">${escapeXml(item.emblem)}</text>
+
+          <!-- Theatrical Title Block -->
+          <rect x="0" y="205" width="200" height="95" fill="rgba(4,6,11,0.78)" />
+          <line x1="24" y1="208" x2="176" y2="208" stroke="${c3}" stroke-width="1.2" stroke-opacity="0.7" />
+          ${titleSvg}
+
+          <!-- Billing Block & Year -->
+          <text x="100" y="280" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="5.5" letter-spacing="0.6">IMAX • REALD 3D • DOLBY CINEMA</text>
+          <text x="100" y="291" text-anchor="middle" fill="${c3}" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="9" letter-spacing="2">${escapeXml(String(item.year))}</text>
+        </svg>
+      `;
+    }
+
+    function renderMovieItem(item, isSub = false) {
+      const isWatched = watchedSet.has(item.id);
+      const expandedClass = allExpanded ? "expanded" : "";
+      const watchedClass = isWatched ? "watched" : "";
+      const posterSvg = createTheatricalPosterSVG(item);
+
+      return `
+        <div class="movie-item ${watchedClass} ${expandedClass}" id="item-${item.id}">
+          <div class="movie-row-header" onclick="toggleMovieDrawer('${item.id}')">
+            <div class="movie-row-left">
+              ${!isSub ? `<span class="order-badge">${item.order}</span>` : ""}
+              <div class="mini-poster">${posterSvg}</div>
+              <div class="movie-info-main">
+                <div class="movie-title-line">
+                  <span class="movie-title">${item.title}</span>
+                  ${item.essential ? `<span class="pill-essential">★ Essential</span>` : ""}
+                  ${isSub ? `<span class="pill-sub">Side Branch</span>` : ""}
+                </div>
+                <div class="movie-meta-line">${item.year} • ${item.phase}</div>
+              </div>
+            </div>
+            <div class="movie-row-right">
+              ${
+                item.isFinale
+                  ? `<span class="finale-pill">🎯 Target Event</span>`
+                  : `<button class="btn-watch ${isWatched ? "done" : ""}" onclick="event.stopPropagation(); toggleWatched('${item.id}')">
+                      ${isWatched ? "✓ Watched" : "+ Mark Watched"}
+                    </button>`
+              }
+              <span class="chevron">▼</span>
+            </div>
+          </div>
+
+          <div class="movie-drawer">
+            <div class="drawer-poster">${posterSvg}</div>
+            <div class="drawer-details">
+              <p class="drawer-desc">${item.desc}</p>
+              <div class="doomsday-hook-box">
+                <strong style="color: var(--hook-title);">Avengers: Doomsday Connection:</strong>
+                <span style="color: var(--hook-text);"> ${item.hook}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const container = document.getElementById("main-container");
+      container.innerHTML = "";
+
+      const filteredSagas = sagas.filter(s => currentEra === "all" || s.id === currentEra);
+
+      filteredSagas.forEach(saga => {
+        const coreItems = essentialOnly ? saga.core.filter(m => m.essential) : saga.core;
+        const subItems = essentialOnly ? [] : saga.subBranches;
+
+        if (coreItems.length === 0 && subItems.length === 0) return;
+
+        const sagaEl = document.createElement("section");
+        sagaEl.className = "saga-dropdown open";
+        sagaEl.innerHTML = `
+          <div class="saga-dropdown-header" onclick="this.parentElement.classList.toggle('open')">
+            <div class="saga-title-wrap">
+              <span class="saga-dot" style="background: ${saga.color};"></span>
+              <div>
+                <div class="saga-title">${saga.title}</div>
+                <div class="saga-subtitle">${saga.subtitle}</div>
+              </div>
+            </div>
+            <div class="saga-meta-right">
+              <span class="saga-count-pill">${coreItems.length} Core${subItems.length ? ` + ${subItems.length} Branch` : ""}</span>
+              <span class="chevron">▼</span>
+            </div>
+          </div>
+          <div class="saga-body">
+            <div class="section-tag">Core Chronological Path</div>
+            <div class="movie-list">
+              ${coreItems.map(m => renderMovieItem(m, false)).join("")}
+            </div>
+            ${
+              subItems.length > 0
+                ? `
+              <div class="subbranch-wrapper ${allExpanded ? "open" : ""}">
+                <div class="subbranch-toggle" onclick="this.parentElement.classList.toggle('open')">
+                  <span>🌿 Optional Side-Branches & Character Backstories (${subItems.length})</span>
+                  <span class="chevron">▼</span>
+                </div>
+                <div class="subbranch-content">
+                  <div class="movie-list">
+                    ${subItems.map(m => renderMovieItem(m, true)).join("")}
+                  </div>
+                </div>
+              </div>
+            `
+                : ""
+            }
+          </div>
+        `;
+        container.appendChild(sagaEl);
+      });
+
+      updateProgress();
+    }
+
+    function toggleMovieDrawer(id) {
+      const el = document.getElementById(`item-${id}`);
+      if (el) el.classList.toggle("expanded");
+    }
+
+    function toggleWatched(id) {
+      if (watchedSet.has(id)) {
+        watchedSet.delete(id);
+      } else {
+        watchedSet.add(id);
+      }
+      localStorage.setItem("doomsday_watched", JSON.stringify([...watchedSet]));
+      renderApp();
+    }
+
+    function updateProgress() {
+      const allCore = sagas.flatMap(s => s.core).filter(m => !m.isFinale);
+      const targetList = essentialOnly ? allCore.filter(m => m.essential) : allCore;
+      const completed = targetList.filter(m => watchedSet.has(m.id)).length;
+      const total = targetList.length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById("progress-label").textContent = essentialOnly
+        ? "ESSENTIAL CUT PROGRESS"
+        : "CORE DOOMSDAY PROGRESS";
+      document.getElementById("progress-text").textContent = `${completed} / ${total} Watched`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    document.querySelectorAll("#era-filters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#era-filters button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentEra = btn.dataset.era;
+        renderApp();
+      });
+    });
+
+    document.getElementById("essential-btn").addEventListener("click", function () {
+      essentialOnly = !essentialOnly;
+      this.classList.toggle("active", essentialOnly);
+      renderApp();
+    });
+
+    document.getElementById("expand-all-btn").addEventListener("click", function () {
+      allExpanded = !allExpanded;
+      this.textContent = allExpanded ? "Collapse All Dropdowns" : "Expand All Dropdowns";
+      renderApp();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      watchedSet.clear();
+      localStorage.removeItem("doomsday_watched");
+      renderApp();
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      document.body.classList.toggle("light-theme");
+      const isLight = document.body.classList.contains("light-theme");
+      this.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>
