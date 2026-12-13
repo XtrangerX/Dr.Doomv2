@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avengers: Doomsday — Interactive Chronological Accordion List</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-gradient: radial-gradient(circle at top, #131a2c 0%, #090b10 65%);
+      --header-bg: rgba(9, 11, 16, 0.94);
+      --surface: #121622;
+      --surface-alt: #0d1019;
+      --surface-hover: #1a2032;
+      --border: #262f47;
+      --text: #f3f5f8;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --bar-bg: #1e2638;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --fox: #3b82f6;
+      --infinity: #f59e0b;
+      --multiverse: #a855f7;
+      --hook-bg: rgba(16, 185, 129, 0.1);
+      --hook-title: #34d399;
+      --hook-text: #e2e8f0;
+      --loki-title: #818cf8;
+      --sub-line: #334155;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at top, #e2e8f0 0%, #f8fafc 70%);
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --bar-bg: #e2e8f0;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-glow: rgba(5, 150, 105, 0.2);
+      --fox: #2563eb;
+      --infinity: #d97706;
+      --multiverse: #7c3aed;
+      --hook-bg: rgba(16, 185, 129, 0.12);
+      --hook-title: #047857;
+      --hook-text: #1e293b;
+      --loki-title: #4f46e5;
+      --sub-line: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      padding: 20px 28px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-release {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-wrap {
+      width: 120px;
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), #34d399);
+      transition: width 0.3s ease;
+    }
+
+    .controls {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--muted);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toggle-essential {
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    body:not(.light-theme) .toggle-essential { color: #fbbf24; }
+    .toggle-essential.active {
+      background: #f59e0b;
+      color: #140d02;
+      border-color: #f59e0b;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    /* Saga Dropdown Accordion */
+    .saga-dropdown {
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .saga-dropdown-header {
+      width: 100%;
+      background: var(--surface);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .saga-dropdown.open .saga-dropdown-header {
+      border-bottom-color: var(--border);
+    }
+
+    .saga-dropdown-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .saga-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .saga-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .saga-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .saga-subtitle {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .saga-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .saga-count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform 0.25s ease;
+      display: inline-block;
+    }
+
+    .open > .saga-dropdown-header .chevron,
+    .open > .subbranch-toggle .chevron,
+    .expanded .movie-row-header .chevron {
+      transform: rotate(180deg);
+    }
+
+    .saga-body {
+      display: none;
+      padding: 18px 22px 22px;
+    }
+
+    .saga-dropdown.open .saga-body {
+      display: block;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    /* Interactive Movie List Items (Inline Accordion) */
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .movie-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .movie-item:hover {
+      border-color: var(--accent);
+    }
+
+    .movie-item.watched {
+      border-left: 4px solid var(--accent);
+    }
+
+    .movie-row-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .movie-row-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .movie-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-poster {
+      width: 44px;
+      height: 58px;
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .mini-poster svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .order-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .movie-info-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .movie-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .movie-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .pill-essential {
+      background: #f59e0b;
+      color: #140d02;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .pill-sub {
+      background: rgba(99, 102, 241, 0.16);
+      color: var(--loki-title);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .movie-meta-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .movie-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-watch {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+    }
+
+    .btn-watch.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .finale-pill {
+      font-size: 0.76rem;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Inline Expanded Drawer (No Pop-up) */
+    .movie-drawer {
+      display: none;
+      padding: 16px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      animation: slideDown 0.18s ease;
+    }
+
+    .movie-item.expanded .movie-drawer {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-poster {
+      width: 96px;
+      height: 128px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .drawer-poster svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .drawer-details {
+      flex: 1;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .drawer-desc {
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .doomsday-hook-box {
+      background: var(--hook-bg);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+    }
+
+    /* Sub-Branch Nested Dropdown */
+    .subbranch-wrapper {
+      margin-top: 16px;
+      margin-left: 16px;
+      padding-left: 18px;
+      border-left: 2px dashed var(--sub-line);
+    }
+
+    .subbranch-toggle {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      color: var(--loki-title);
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .subbranch-toggle:hover {
+      background: var(--surface-hover);
+    }
+
+    .subbranch-content {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .subbranch-wrapper.open .subbranch-content {
+      display: block;
+    }
+
+    .bonus-banner {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px dashed #6366f1;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .movie-item.expanded .movie-drawer {
+        flex-direction: column;
+      }
+      .drawer-poster {
+        width: 80px;
+        height: 106px;
+      }
+      .subbranch-wrapper {
+        margin-left: 8px;
+        padding-left: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>AVENGERS: DOOMSDAY <span class="badge-release">Dec 18, 2026</span></h1>
+      <p style="color: var(--muted); font-size: 0.86rem; margin-top: 4px;">
+        Interactive Chronological Dropdown List — Click any Saga, Sub-Branch, or Movie row to expand details inline
+      </p>
+    </div>
+    <div class="header-right">
+      <div class="progress-box">
+        <div>
+          <div id="progress-label" style="font-size: 0.7rem; color: var(--muted);">CORE DOOMSDAY PROGRESS</div>
+          <div id="progress-text" style="font-weight: 700; font-size: 0.9rem;">0 / 14 Watched</div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+      <button id="theme-toggle" aria-label="Toggle color theme">☀️ Light Mode</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="filter-group" id="era-filters">
+      <button class="active" data-era="all">All Sagas (3)</button>
+      <button data-era="fox">Fox X-Men</button>
+      <button data-era="infinity">Infinity Saga</button>
+      <button data-era="multiverse">Multiverse Saga</button>
+    </div>
+    <div class="filter-group">
+      <button id="essential-btn" class="toggle-essential">★ 6-Movie Essential Cut</button>
+      <button id="expand-all-btn">Expand All Dropdowns</button>
+      <button id="reset-btn">Reset Progress</button>
+    </div>
+  </div>
+</header>
+
+<main id="main-container"></main>
+
+<script>
+  const sagas = [
+    {
+      id: "fox",
+      title: "1. Fox X-Men Universe (Earth-10005)",
+      subtitle: "Mutant timeline origins & characters crossing into Avengers: Doomsday",
+      color: "#3b82f6",
+      core: [
+        {
+          id: "fox-x1", order: "#1", title: "X-Men", year: 2000, phase: "Original Trilogy",
+          essential: false, colors: ["#0f172a", "#1d4ed8"], icon: "X",
+          desc: "Introduces Professor X, Magneto, Wolverine, Cyclops, Storm, and Jean Grey in the original Fox mutant timeline.",
+          hook: "Establishes the original X-Men cast members returning in Avengers: Doomsday."
+        },
+        {
+          id: "fox-x2", order: "#2", title: "X2: X-Men United", year: 2003, phase: "Original Trilogy",
+          essential: false, colors: ["#1e1b4b", "#3b82f6"], icon: "X2",
+          desc: "William Stryker attacks Xavier's school, forcing the X-Men and Magneto into an uneasy alliance.",
+          hook: "Deepens the core mutant relationships and Nightcrawler/Mystique ensemble dynamics."
+        }
+      ],
+      subBranches: [
+        {
+          id: "fox-fc", title: "X-Men: First Class", year: 2011, phase: "Prequel Branch (1962)",
+          colors: ["#1e3a8a", "#eab308"], icon: "FC",
+          desc: "Young Charles Xavier and Erik Lehnsherr form the first X-Men team during the Cuban Missile Crisis.",
+          hook: "Chronological starting point of the Fox X-Men timeline."
+        },
+        {
+          id: "fox-dofp", title: "X-Men: Days of Future Past", year: 2014, phase: "Timeline Split (1973/2023)",
+          colors: ["#172554", "#60a5fa"], icon: "DFP",
+          desc: "Wolverine's consciousness is sent back to 1973 to stop the Sentinels and unite both X-Men casts.",
+          hook: "Resets the Fox X-Men timeline and bridges the original and prequel generations."
+        },
+        {
+          id: "fox-orig", title: "X-Men Origins: Wolverine", year: 2009, phase: "Wolverine Branch (1979)",
+          colors: ["#18181b", "#dc2626"], icon: "W",
+          desc: "Explores Logan's Weapon X adamantium bonding and rivalry with Victor Creed.",
+          hook: "Background lore for Wolverine's Weapon X history."
+        },
+        {
+          id: "fox-apoc", title: "X-Men: Apocalypse", year: 2016, phase: "Revised Timeline (1983)",
+          colors: ["#1e1b4b", "#8b5cf6"], icon: "AP",
+          desc: "The young X-Men unite against the ancient mutant En Sabah Nur in Cairo.",
+          hook: "Introduces younger versions of Cyclops, Jean Grey, Storm, and Nightcrawler."
+        },
+        {
+          id: "fox-dp", title: "Dark Phoenix", year: 2019, phase: "Revised Timeline (1992)",
+          colors: ["#450a0a", "#f97316"], icon: "🔥",
+          desc: "A cosmic solar flare amplifies Jean Grey's powers, fracturing the X-Men team.",
+          hook: "Concludes the 1990s prequel era of the Fox X-Men."
+        },
+        {
+          id: "fox-x3", title: "X-Men: The Last Stand", year: 2006, phase: "Original Trilogy (2006)",
+          colors: ["#27272a", "#b91c1c"], icon: "X3",
+          desc: "A mutant 'cure' sparks war with Magneto while Jean Grey awakens as the Phoenix.",
+          hook: "Completes the original 2000s X-Men trilogy."
+        },
+        {
+          id: "fox-tw", title: "The Wolverine", year: 2013, phase: "Wolverine Branch (2013)",
+          colors: ["#090d16", "#ef4444"], icon: "🗡",
+          desc: "Logan travels to Japan to face the Silver Samurai and his own mortality.",
+          hook: "Post-credits scene directly sets up X-Men: Days of Future Past."
+        },
+        {
+          id: "fox-d1", title: "Deadpool", year: 2016, phase: "Deadpool Branch",
+          colors: ["#7f1d1d", "#18181b"], icon: "DP",
+          desc: "Wade Wilson gains accelerated healing and hunts down Ajax alongside Colossus and Negasonic Teenage Warhead.",
+          hook: "Introduces Ryan Reynolds's Deadpool to Earth-10005."
+        },
+        {
+          id: "fox-d2", title: "Deadpool 2", year: 2018, phase: "Deadpool Branch",
+          colors: ["#991b1b", "#334155"], icon: "DP2",
+          desc: "Deadpool forms X-Force to protect Russell from time-traveling soldier Cable.",
+          hook: "Cable's time-sliding device later leads Deadpool to the TVA."
+        },
+        {
+          id: "fox-nm", title: "The New Mutants", year: 2020, phase: "Spin-Off Branch",
+          colors: ["#0f172a", "#0d9488"], icon: "NM",
+          desc: "Five young mutants discover their abilities while held in a secret facility.",
+          hook: "Final theatrical release produced under 20th Century Fox's X-Men banner."
+        },
+        {
+          id: "fox-logan", title: "Logan", year: 2017, phase: "Future Timeline (2029)",
+          colors: ["#292524", "#d97706"], icon: "X-23",
+          desc: "An aging Logan protects young mutant Laura (X-23) in a near-future where mutants are nearly extinct.",
+          hook: "Logan's death acts as Earth-10005's 'Anchor Being' event in Deadpool & Wolverine."
+        }
+      ]
+    },
+    {
+      id: "infinity",
+      title: "2. The Infinity Saga (Phases 1–3)",
+      subtitle: "Formation of the Avengers, the Infinity Stones, and the Time Heist",
+      color: "#f59e0b",
+      core: [
+        {
+          id: "inf-ca1", order: "#3", title: "Captain America: The First Avenger", year: 2011, phase: "Phase 1 (1942–1945)",
+          essential: false, colors: ["#172554", "#dc2626"], icon: "★",
+          desc: "Set during World War II, Steve Rogers becomes Captain America and battles HYDRA and the Tesseract.",
+          hook: "Begins Steve Rogers and Peggy Carter's story, whose timeline choices echo into Doomsday."
+        },
+        {
+          id: "inf-av1", order: "#4", title: "The Avengers", year: 2012, phase: "Phase 1 (2012)",
+          essential: false, colors: ["#0c4a6e", "#0284c7"], icon: "A",
+          desc: "Earth's Mightiest Heroes assemble in New York to stop Loki and the Chitauri invasion.",
+          hook: "Sets the baseline for Avengers team dynamics and the Battle of New York."
+        },
+        {
+          id: "inf-iw", order: "#5", title: "Avengers: Infinity War", year: 2018, phase: "Phase 3 (2018)",
+          essential: false, colors: ["#2e1065", "#d97706"], icon: "∞",
+          desc: "Thanos gathers all six Infinity Stones across the cosmos and wipes out half of all life.",
+          hook: "Introduces the Russo Brothers' large-scale crossover stakes directly preceding Endgame."
+        },
+        {
+          id: "inf-eg", order: "#6", title: "Avengers: Endgame", year: 2019, phase: "Phase 3 (2023)",
+          essential: true, colors: ["#1e1b4b", "#9333ea"], icon: "⏳",
+          desc: "The surviving Avengers execute the Time Heist to undo the Snap, culminating in Tony Stark's sacrifice.",
+          hook: "Triggers branching timelines via time travel and sets up Steve Rogers's alternate-timeline ending."
+        }
+      ],
+      subBranches: [
+        {
+          id: "inf-cm", title: "Captain Marvel", year: 2019, phase: "Phase 3 (1995)",
+          colors: ["#1e3a8a", "#eab308"], icon: "✦",
+          desc: "Carol Danvers unlocks her cosmic Kree-infused powers in 1995 alongside a young Nick Fury.",
+          hook: "Introduces Captain Marvel and the Skrulls in chronological order."
+        },
+        {
+          id: "inf-im1", title: "Iron Man", year: 2008, phase: "Phase 1 (2008)",
+          colors: ["#7f1d1d", "#f59e0b"], icon: "IM",
+          desc: "Tony Stark builds his armored suit in captivity and launches the Marvel Cinematic Universe.",
+          hook: "Origin of Tony Stark—whose likeness Doctor Doom shares in Avengers: Doomsday."
+        },
+        {
+          id: "inf-im2", title: "Iron Man 2", year: 2010, phase: "Phase 1 (2010)",
+          colors: ["#450a0a", "#ef4444"], icon: "IM2",
+          desc: "Tony Stark faces Ivan Vanko while S.H.I.E.L.D. evaluates him for the Avengers Initiative.",
+          hook: "Introduces Black Widow and War Machine."
+        },
+        {
+          id: "inf-hulk", title: "The Incredible Hulk", year: 2008, phase: "Phase 1 (2010)",
+          colors: ["#064e3b", "#22c55e"], icon: "H",
+          desc: "Bruce Banner evades General Thaddeus Ross while battling the Abomination in Harlem.",
+          hook: "Establishes Thaddeus Ross and Samuel Sterns (The Leader), who return in Brave New World."
+        },
+        {
+          id: "inf-thor1", title: "Thor", year: 2011, phase: "Phase 1 (2010)",
+          colors: ["#1e293b", "#38bdf8"], icon: "⚡",
+          desc: "Banished to Earth by Odin, Thor learns humility while Loki schemes for the throne of Asgard.",
+          hook: "Introduces Thor, Loki, Hawkeye, and Asgardian cosmic lore."
+        },
+        {
+          id: "inf-tdw", title: "Thor: The Dark World", year: 2013, phase: "Phase 2 (2013)",
+          colors: ["#1c1917", "#dc2626"], icon: "◈",
+          desc: "Thor and Loki team up to stop Malekith from using the Reality Stone (Aether).",
+          hook: "Introduces the Reality Stone and the Convergence of realms."
+        },
+        {
+          id: "inf-im3", title: "Iron Man 3", year: 2013, phase: "Phase 2 (2013)",
+          colors: ["#7c2d12", "#facc15"], icon: "IM3",
+          desc: "Suffering from PTSD after New York, Tony Stark confronts Aldrich Killian and the Mandarin.",
+          hook: "Explores Tony Stark's obsession with protecting Earth from existential threats."
+        },
+        {
+          id: "inf-ca2", title: "Captain America: The Winter Soldier", year: 2014, phase: "Phase 2 (2014)",
+          colors: ["#0f172a", "#64748b"], icon: "✪",
+          desc: "Steve Rogers, Natasha Romanoff, and Sam Wilson uncover HYDRA's infiltration of S.H.I.E.L.D.",
+          hook: "Introduces Sam Wilson (Falcon) and Bucky Barnes as the Winter Soldier."
+        },
+        {
+          id: "inf-gotg1", title: "Guardians of the Galaxy", year: 2014, phase: "Phase 2 (2014)",
+          colors: ["#3b0764", "#ec4899"], icon: "🚀",
+          desc: "Peter Quill, Gamora, Drax, Rocket, and Groot unite to keep the Power Stone from Ronan.",
+          hook: "Expands the cosmic MCU and introduces Thanos's quest for the Infinity Stones."
+        },
+        {
+          id: "inf-gotg2", title: "Guardians of the Galaxy Vol. 2", year: 2017, phase: "Phase 3 (2014)",
+          colors: ["#311042", "#f97316"], icon: "📼",
+          desc: "The Guardians uncover Peter Quill's celestial parentage with Ego and welcome Mantis.",
+          hook: "Deepens Nebula and Gamora's sisterhood ahead of Infinity War."
+        },
+        {
+          id: "inf-aou", title: "Avengers: Age of Ultron", year: 2015, phase: "Phase 2 (2015)",
+          colors: ["#18181b", "#ef4444"], icon: "U",
+          desc: "Tony Stark's peacekeeping AI Ultron turns rogue in Sokovia, leading to Vision's creation.",
+          hook: "Introduces Wanda Maximoff (Scarlet Witch) and fractures the Avengers."
+        },
+        {
+          id: "inf-am1", title: "Ant-Man", year: 2015, phase: "Phase 2 (2015)",
+          colors: ["#3f1212", "#e11d48"], icon: "🐜",
+          desc: "Scott Lang inherits Hank Pym's shrinking suit and enters the subatomic Quantum Realm.",
+          hook: "Introduces Pym Particles and the Quantum Realm—key to Endgame's Time Heist."
+        },
+        {
+          id: "inf-cw", title: "Captain America: Civil War", year: 2016, phase: "Phase 3 (2016)",
+          colors: ["#1e293b", "#dc2626"], icon: "⚔",
+          desc: "The Sokovia Accords divide Captain America and Iron Man, introducing Black Panther and Spider-Man.",
+          hook: "Leaves the Avengers fractured right before Thanos arrives."
+        },
+        {
+          id: "inf-bw", title: "Black Widow", year: 2021, phase: "Phase 4 (2016)",
+          colors: ["#18181b", "#dc2626"], icon: "⌛",
+          desc: "Natasha Romanoff reunites with Yelena Belova and Red Guardian to dismantle the Red Room.",
+          hook: "Introduces Yelena Belova and Red Guardian, core members of Thunderbolts*."
+        },
+        {
+          id: "inf-bp1", title: "Black Panther", year: 2018, phase: "Phase 3 (2016)",
+          colors: ["#1e1b4b", "#9333ea"], icon: "🐾",
+          desc: "T'Challa returns to Wakanda to take the throne and faces Erik Killmonger.",
+          hook: "Reveals Wakanda and its vibranium technology to the world."
+        },
+        {
+          id: "inf-sm1", title: "Spider-Man: Homecoming", year: 2017, phase: "Phase 3 (2016)",
+          colors: ["#1d4ed8", "#ef4444"], icon: "🕷",
+          desc: "Peter Parker balances high school life with stopping Adrian Toomes (Vulture) under Tony Stark's mentorship.",
+          hook: "Establishes Peter Parker's bond with Tony Stark."
+        },
+        {
+          id: "inf-ds1", title: "Doctor Strange", year: 2016, phase: "Phase 3 (2016–2017)",
+          colors: ["#064e3b", "#10b981"], icon: "۞",
+          desc: "Surgeon Stephen Strange masters the Mystic Arts and uses the Time Stone to defeat Dormammu.",
+          hook: "Introduces Doctor Strange, Wong, and multiverse magic."
+        },
+        {
+          id: "inf-ragnarok", title: "Thor: Ragnarok", year: 2017, phase: "Phase 3 (2017)",
+          colors: ["#4c1d95", "#f59e0b"], icon: "🔨",
+          desc: "Thor escapes Sakaar with Hulk and Valkyrie to stop Hela, leading directly into Thanos's ambush.",
+          hook: "Ends with Thanos's ship intercepting the Asgardian refugees."
+        },
+        {
+          id: "inf-am2", title: "Ant-Man and the Wasp", year: 2018, phase: "Phase 3 (2018)",
+          colors: ["#312e81", "#f43f5e"], icon: "🐝",
+          desc: "Scott Lang and Hope van Dyne rescue Janet van Dyne from the Quantum Realm just as the Snap hits.",
+          hook: "Traps Scott Lang in the Quantum Realm, enabling him to discover time travel in Endgame."
+        }
+      ]
+    },
+    {
+      id: "multiverse",
+      title: "3. The Multiverse Saga (Phases 4–6)",
+      subtitle: "Incursions, Anchor Beings, the New Avengers, and Doctor Doom's arrival",
+      color: "#a855f7",
+      core: [
+        {
+          id: "mv-sc", order: "#7", title: "Shang-Chi and the Legend of the Ten Rings", year: 2021, phase: "Phase 4",
+          essential: false, colors: ["#450a0a", "#f59e0b"], icon: "◎",
+          desc: "Shang-Chi confronts his father Wenwu and inherits the mystical Ten Rings.",
+          hook: "The Ten Rings emit a mysterious beacon signal linked to cosmic and multiversal threats."
+        },
+        {
+          id: "mv-nwh", order: "#8", title: "Spider-Man: No Way Home", year: 2021, phase: "Phase 4",
+          essential: false, colors: ["#4c0519", "#2563eb"], icon: "🕸",
+          desc: "A fractured spell pulls villains and Spider-Men from alternate universes into Earth-616.",
+          hook: "Demonstrates how tearing holes between realities threatens universal collapse."
+        },
+        {
+          id: "mv-mom", order: "#9", title: "Doctor Strange in the Multiverse of Madness", year: 2022, phase: "Phase 4",
+          essential: true, colors: ["#3b0764", "#e11d48"], icon: "👁",
+          desc: "Doctor Strange travels across realities to protect America Chavez from the Scarlet Witch.",
+          hook: "Defines 'Incursions'—universe-destroying collisions that drive the core conflict of Doomsday."
+        },
+        {
+          id: "mv-wf", order: "#10", title: "Black Panther: Wakanda Forever", year: 2022, phase: "Phase 4",
+          essential: false, colors: ["#0f172a", "#7c3aed"], icon: "🐾",
+          desc: "Shuri becomes the new Black Panther while defending Wakanda from Namor and Talokan.",
+          hook: "Establishes Wakanda and Talokan's leadership heading into global Avengers conflicts."
+        },
+        {
+          id: "mv-dpw", order: "#11", title: "Deadpool & Wolverine", year: 2024, phase: "Phase 5",
+          essential: true, colors: ["#7f1d1d", "#eab308"], icon: "⚔",
+          desc: "Deadpool teams up with a variant Wolverine inside the TVA Void to save his dying timeline.",
+          hook: "Officially bridges the Fox X-Men universe and TVA mechanics into MCU multiverse stakes."
+        },
+        {
+          id: "mv-bnw", order: "#12", title: "Captain America: Brave New World", year: 2025, phase: "Phase 5",
+          essential: true, colors: ["#1e3a8a", "#ef4444"], icon: "🛡",
+          desc: "Sam Wilson navigates an international crisis involving President Thaddeus Ross and Adamantium.",
+          hook: "Positions Sam Wilson to rebuild the official Avengers roster before Doomsday."
+        },
+        {
+          id: "mv-tb", order: "#13", title: "Thunderbolts*", year: 2025, phase: "Phase 5",
+          essential: true, colors: ["#18181b", "#f97316"], icon: "*",
+          desc: "Yelena Belova, Bucky Barnes, Red Guardian, and Sentry unite on a covert mission.",
+          hook: "Forms the New Avengers team and leads directly into the events of Doomsday."
+        },
+        {
+          id: "mv-ff", order: "#14", title: "The Fantastic Four: First Steps", year: 2025, phase: "Phase 6 (Earth-828)",
+          essential: true, colors: ["#0c4a6e", "#38bdf8"], icon: "4",
+          desc: "Set in a retro-futuristic 1960s alternate universe, Marvel's First Family defends Earth from Galactus.",
+          hook: "Introduces Reed, Sue, Johnny, and Ben—and features the direct post-credits tease of Doctor Doom."
+        },
+        {
+          id: "mv-doom", order: "FINALE", title: "Avengers: Doomsday", year: 2026, phase: "Phase 6 • Dec 18, 2026",
+          essential: true, colors: ["#022c22", "#10b981"], icon: "DOOM",
+          desc: "The Avengers, New Avengers, Fantastic Four, and X-Men collide against Victor von Doom.",
+          hook: "Your destination! Hits theaters December 18, 2026."
+        }
+      ],
+      subBranches: [
+        {
+          id: "mv-ffh", title: "Spider-Man: Far From Home", year: 2019, phase: "Phase 3 Epilogue",
+          colors: ["#1e3a8a", "#dc2626"], icon: "✈",
+          desc: "Peter Parker battles Mysterio in Europe while grappling with Tony Stark's legacy.",
+          hook: "Mysterio's identity reveal directly triggers Spider-Man: No Way Home."
+        },
+        {
+          id: "mv-et", title: "Eternals", year: 2021, phase: "Phase 4",
+          colors: ["#1e1b4b", "#eab308"], icon: "✦",
+          desc: "Immortal cosmic beings emerge to stop the Deviants and prevent the Emergence of Tiamut.",
+          hook: "Tiamut's Celestial island becomes the source of Adamantium in Brave New World."
+        },
+        {
+          id: "mv-lat", title: "Thor: Love and Thunder", year: 2022, phase: "Phase 4",
+          colors: ["#4c1d95", "#ec4899"], icon: "⚡",
+          desc: "Thor teams up with Jane Foster (Mighty Thor) and Valkyrie against Gorr the God Butcher.",
+          hook: "Continues Thor's journey ahead of his return in Avengers: Doomsday."
+        },
+        {
+          id: "mv-am3", title: "Ant-Man and the Wasp: Quantumania", year: 2023, phase: "Phase 5",
+          colors: ["#3b0764", "#06b6d4"], icon: "⚛",
+          desc: "Scott Lang's family is pulled into the Quantum Realm where they clash with Kang.",
+          hook: "Explores multiversal warlord threats and Quantum Realm mechanics."
+        },
+        {
+          id: "mv-gotg3", title: "Guardians of the Galaxy Vol. 3", year: 2023, phase: "Phase 5",
+          colors: ["#1e1b4b", "#3b82f6"], icon: "🦝",
+          desc: "The Guardians embark on a mission to save Rocket's life from the High Evolutionary.",
+          hook: "Concludes the original Guardians lineup and leaves Peter Quill on Earth."
+        },
+        {
+          id: "mv-marv", title: "The Marvels", year: 2023, phase: "Phase 5",
+          colors: ["#172554", "#f43f5e"], icon: "★",
+          desc: "Carol Danvers, Monica Rambeau, and Kamala Khan swap places whenever they use their powers.",
+          hook: "Post-credits scene strands Monica Rambeau in an X-Men universe with Beast and Binary."
+        },
+        {
+          id: "mv-bnd", title: "Spider-Man: Brand New Day", year: 2026, phase: "Phase 6 (July 2026)",
+          colors: ["#7f1d1d", "#2563eb"], icon: "🕷",
+          desc: "A solitary Peter Parker protects New York street-by-street after the world forgets his identity.",
+          hook: "Latest Phase 6 theatrical release leading into Avengers: Doomsday."
+        }
+      ]
+    }
+  ];
+
+  let watched = JSON.parse(localStorage.getItem("doomsday_watched_v4") || "[]");
+  let lokiWatched = localStorage.getItem("doomsday_loki") === "true";
+  let isLightTheme = localStorage.getItem("doomsday_theme") === "light";
+  let currentEra = "all";
+  let essentialOnly = false;
+
+  // Track open dropdown states
+  let openSagas = { fox: true, infinity: true, multiverse: true };
+  let openSubBranches = { fox: false, infinity: false, multiverse: false };
+  let expandedMovies = {};
+
+  function applyTheme() {
+    document.body.classList.toggle("light-theme", isLightTheme);
+    document.getElementById("theme-toggle").textContent = isLightTheme ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  function escapeXml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function generateMiniPosterSVG(movie, large = false) {
+    const [c1, c2] = movie.colors;
+    const iconFontSize = movie.icon.length > 2 ? (large ? 26 : 18) : (large ? 40 : 28);
+    return `
+      <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g-${movie.id}-${large ? 'lg' : 'sm'}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${c1}" />
+            <stop offset="100%" stop-color="${c2}" />
+          </linearGradient>
+        </defs>
+        <rect width="100" height="130" fill="url(#g-${movie.id}-${large ? 'lg' : 'sm'})" />
+        <circle cx="50" cy="56" r="30" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+        <text x="50" y="58" text-anchor="middle" dominant-baseline="middle"
+              fill="#ffffff" font-family="Segoe UI, sans-serif" font-weight="900"
+              font-size="${iconFontSize}">${escapeXml(movie.icon)}</text>
+        <text x="50" y="112" text-anchor="middle" fill="rgba(255,255,255,0.85)"
+              font-family="Segoe UI, sans-serif" font-weight="700" font-size="11">${movie.year}</text>
+      </svg>
+    `;
+  }
+
+  function updateProgress() {
+    const coreIds = [];
+    sagas.forEach(s => {
+      s.core.forEach(m => { if (m.id !== "mv-doom") coreIds.push(m.id); });
+    });
+
+    const doneCount = coreIds.filter(id => watched.includes(id)).length;
+    document.getElementById("progress-text").textContent = `${doneCount} / 14 Watched`;
+    document.getElementById("progress-fill").style.width = `${(doneCount / 14) * 100}%`;
+
+    const lokiBtn = document.getElementById("loki-btn");
+    if (lokiBtn) {
+      lokiBtn.textContent = lokiWatched ? "✓ Loki S1–S2 Watched" : "Mark Loki Watched";
+      lokiBtn.classList.toggle("active", lokiWatched);
+    }
+  }
+
+  function createMovieRow(movie, isSubBranch) {
+    const isWatched = watched.includes(movie.id);
+    const isExpanded = !!expandedMovies[movie.id];
+    const isFinale = movie.id === "mv-doom";
+
+    const item = document.createElement("div");
+    item.className = `movie-item ${isWatched ? "watched" : ""} ${isExpanded ? "expanded" : ""}`;
+
+    const badgeHtml = !isSubBranch && movie.essential && !isFinale
+      ? `<span class="pill-essential">★ Essential</span>`
+      : (isSubBranch ? `<span class="pill-sub">Sub-Branch</span>` : "");
+
+    const actionHtml = !isFinale
+      ? `<button class="btn-watch ${isWatched ? "done" : ""}" data-id="${movie.id}">
+           ${isWatched ? "✓ Watched" : "+ Watch"}
+         </button>`
+      : `<span class="finale-pill">Dec 18, 2026</span>`;
+
+    item.innerHTML = `
+      <div class="movie-row-header">
+        <div class="movie-row-left">
+          <span class="order-badge">${isSubBranch ? movie.year : movie.order}</span>
+          <div class="mini-poster">${generateMiniPosterSVG(movie, false)}</div>
+          <div class="movie-info-main">
+            <div class="movie-title-line">
+              <span class="movie-title">${movie.title}</span>
+              ${badgeHtml}
+            </div>
+            <div class="movie-meta-line">${movie.phase} • ${movie.year}</div>
+          </div>
+        </div>
+        <div class="movie-row-right">
+          ${actionHtml}
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="movie-drawer">
+        <div class="drawer-poster">${generateMiniPosterSVG(movie, true)}</div>
+        <div class="drawer-details">
+          <p class="drawer-desc">${movie.desc}</p>
+          <div class="doomsday-hook-box">
+            <strong style="color: var(--hook-title); display: block; margin-bottom: 3px;">Timeline & Doomsday Connection:</strong>
+            <span style="color: var(--hook-text);">${movie.hook}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const rowHeader = item.querySelector(".movie-row-header");
+    rowHeader.addEventListener("click", (e) => {
+      if (e.target.closest(".btn-watch")) return;
+      expandedMovies[movie.id] = !expandedMovies[movie.id];
+      item.classList.toggle("expanded", expandedMovies[movie.id]);
+    });
+
+    const watchBtn = item.querySelector(".btn-watch[data-id]");
+    if (watchBtn) {
+      watchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleWatched(movie.id);
+      });
+    }
+
+    return item;
+  }
+
+  function render() {
+    const main = document.getElementById("main-container");
+    main.innerHTML = "";
+
+    const visibleSagas = sagas.filter(s => currentEra === "all" || s.id === currentEra);
+
+    visibleSagas.forEach(saga => {
+      const coreMovies = saga.core.filter(m => !essentialOnly || m.essential || m.id === "mv-doom");
+      const subMovies = !essentialOnly ? saga.subBranches : [];
+
+      if (coreMovies.length === 0 && subMovies.length === 0) return;
+
+      const isSagaOpen = !!openSagas[saga.id];
+      const isSubOpen = !!openSubBranches[saga.id];
+
+      const dropdown = document.createElement("section");
+      dropdown.className = `saga-dropdown ${isSagaOpen ? "open" : ""}`;
+
+      const totalMovies = saga.core.filter(m => m.id !== "mv-doom").length + saga.subBranches.length;
+
+      dropdown.innerHTML = `
+        <div class="saga-dropdown-header">
+          <div class="saga-title-wrap">
+            <span class="saga-dot" style="background: ${saga.color}; box-shadow: 0 0 8px ${saga.color};"></span>
+            <div>
+              <div class="saga-title">${saga.title}</div>
+              <div class="saga-subtitle">${saga.subtitle}</div>
+            </div>
+          </div>
+          <div class="saga-meta-right">
+            <span class="saga-count-pill">${totalMovies} Movies</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="saga-body"></div>
+      `;
+
+      dropdown.querySelector(".saga-dropdown-header").addEventListener("click", () => {
+        openSagas[saga.id] = !openSagas[saga.id];
+        dropdown.classList.toggle("open", openSagas[saga.id]);
+      });
+
+      const body = dropdown.querySelector(".saga-body");
+
+      // Core Doomsday List
+      if (coreMovies.length > 0) {
+        const tag = document.createElement("div");
+        tag.className = "section-tag";
+        tag.textContent = `⚡ Core Doomsday Watchlist (${coreMovies.length})`;
+        body.appendChild(tag);
+
+        const list = document.createElement("div");
+        list.className = "movie-list";
+        coreMovies.forEach(m => list.appendChild(createMovieRow(m, false)));
+        body.appendChild(list);
+      }
+
+      // Sub-Branch Nested Dropdown
+      if (subMovies.length > 0) {
+        const subWrap = document.createElement("div");
+        subWrap.className = `subbranch-wrapper ${isSubOpen ? "open" : ""}`;
+
+        subWrap.innerHTML = `
+          <div class="subbranch-toggle">
+            <span>🌿 Saga Sub-Branch — Additional Chronological Movies (${subMovies.length})</span>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="subbranch-content"></div>
+        `;
+
+        subWrap.querySelector(".subbranch-toggle").addEventListener("click", () => {
+          openSubBranches[saga.id] = !openSubBranches[saga.id];
+          subWrap.classList.toggle("open", openSubBranches[saga.id]);
+        });
+
+        const subContent = subWrap.querySelector(".subbranch-content");
+        const subList = document.createElement("div");
+        subList.className = "movie-list";
+        subMovies.forEach(m => subList.appendChild(createMovieRow(m, true)));
+        subContent.appendChild(subList);
+
+        body.appendChild(subWrap);
+      }
+
+      main.appendChild(dropdown);
+    });
+
+    // Loki Companion Banner
+    const banner = document.createElement("div");
+    banner.className = "bonus-banner";
+    banner.innerHTML = `
+      <div>
+        <strong style="color: var(--loki-title);">📺 Essential Series Companion: Loki (Seasons 1 & 2)</strong>
+        <p style="color: var(--muted); font-size: 0.86rem; margin-top: 4px;">
+          Featured on Disney+'s official Doomsday prep list — explains the TVA, branching timelines, and multiverse stability.
+        </p>
+      </div>
+      <button id="loki-btn">${lokiWatched ? "✓ Loki S1–S2 Watched" : "Mark Loki Watched"}</button>
+    `;
+    main.appendChild(banner);
+
+    document.getElementById("loki-btn").addEventListener("click", () => {
+      lokiWatched = !lokiWatched;
+      localStorage.setItem("doomsday_loki", lokiWatched);
+      updateProgress();
+    });
+
+    updateProgress();
+  }
+
+  function toggleWatched(id) {
+    if (watched.includes(id)) {
+      watched = watched.filter(item => item !== id);
+    } else {
+      watched.push(id);
+    }
+    localStorage.setItem("doomsday_watched_v4", JSON.stringify(watched));
+    render();
+  }
+
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    isLightTheme = !isLightTheme;
+    localStorage.setItem("doomsday_theme", isLightTheme ? "light" : "dark");
+    applyTheme();
+  });
+
+  document.querySelectorAll("#era-filters button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#era-filters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentEra = btn.dataset.era;
+      render();
+    });
+  });
+
+  document.getElementById("essential-btn").addEventListener("click", (e) => {
+    essentialOnly = !essentialOnly;
+    e.target.classList.toggle("active", essentialOnly);
+    render();
+  });
+
+  let allExpanded = false;
+  document.getElementById("expand-all-btn").addEventListener("click", (e) => {
+    allExpanded = !allExpanded;
+    sagas.forEach(s => {
+      openSagas[s.id] = true;
+      openSubBranches[s.id] = allExpanded;
+    });
+    e.target.textContent = allExpanded ? "Collapse Sub-Branches" : "Expand All Dropdowns";
+    render();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", () => {
+    watched = [];
+    lokiWatched = false;
+    localStorage.removeItem("doomsday_watched_v4");
+    localStorage.removeItem("doomsday_loki");
+    render();
+  });
+
+  applyTheme();
+  render();
+</script>
+</body>
+</html>
