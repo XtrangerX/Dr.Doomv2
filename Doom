@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avengers: Doomsday — Interactive Chronological Accordion List</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-gradient: radial-gradient(circle at top, #131a2c 0%, #090b10 65%);
+      --header-bg: rgba(9, 11, 16, 0.94);
+      --surface: #121622;
+      --surface-alt: #0d1019;
+      --surface-hover: #1a2032;
+      --border: #262f47;
+      --text: #f3f5f8;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --bar-bg: #1e2638;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --fox: #3b82f6;
+      --infinity: #f59e0b;
+      --multiverse: #a855f7;
+      --hook-bg: rgba(16, 185, 129, 0.1);
+      --hook-title: #34d399;
+      --hook-text: #e2e8f0;
+      --loki-title: #818cf8;
+      --sub-line: #334155;
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at top, #e2e8f0 0%, #f8fafc 70%);
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --bar-bg: #e2e8f0;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-glow: rgba(5, 150, 105, 0.2);
+      --fox: #2563eb;
+      --infinity: #d97706;
+      --multiverse: #7c3aed;
+      --hook-bg: rgba(16, 185, 129, 0.12);
+      --hook-title: #047857;
+      --hook-text: #1e293b;
+      --loki-title: #4f46e5;
+      --sub-line: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    header {
+      padding: 16px 28px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    /* Doctor Doom Countdown Banner */
+    .doom-countdown-bar {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(6, 78, 59, 0.35), rgba(16, 185, 129, 0.14), rgba(6, 78, 59, 0.35));
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    body.light-theme .doom-countdown-bar {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.08), rgba(16, 185, 129, 0.15));
+    }
+
+    .doom-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .doom-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    .countdown-units {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .time-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .time-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .region-switch {
+      display: flex;
+      gap: 6px;
+    }
+
+    .region-btn {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .header-top {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-release {
+      font-size: 0.72rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-wrap {
+      width: 120px;
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-dark), #34d399);
+      transition: width 0.3s ease;
+    }
+
+    .controls {
+      max-width: 1120px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--muted);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toggle-essential {
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+
+    body:not(.light-theme) .toggle-essential {
+      color: #fbbf24;
+    }
+
+    .toggle-essential.active {
+      background: #f59e0b;
+      color: #140d02;
+      border-color: #f59e0b;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    /* Saga Dropdown Accordion */
+    .saga-dropdown {
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .saga-dropdown-header {
+      width: 100%;
+      background: var(--surface);
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .saga-dropdown.open .saga-dropdown-header {
+      border-bottom-color: var(--border);
+    }
+
+    .saga-dropdown-header:hover {
+      background: var(--surface-hover);
+    }
+
+    .saga-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .saga-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .saga-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .saga-subtitle {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .saga-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .saga-count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .chevron {
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: transform 0.25s ease;
+      display: inline-block;
+    }
+
+    .open > .saga-dropdown-header .chevron,
+    .open > .subbranch-toggle .chevron,
+    .expanded .movie-row-header .chevron {
+      transform: rotate(180deg);
+    }
+
+    .saga-body {
+      display: none;
+      padding: 18px 22px 22px;
+    }
+
+    .saga-dropdown.open .saga-body {
+      display: block;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    /* Interactive Movie List Items (Inline Accordion) */
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .movie-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .movie-item:hover {
+      border-color: var(--accent);
+    }
+
+    .movie-item.watched {
+      border-left: 4px solid var(--accent);
+    }
+
+    .movie-row-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
